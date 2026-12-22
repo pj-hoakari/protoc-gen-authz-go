@@ -104,7 +104,7 @@ protoc-gen-authz-go --write-proto proto
 # proto/authz/v1/options.proto が作成される
 ```
 
-生成時には、書き出した `authz/v1/options.proto` のバージョンとプラグインが認識するバージョンの一致を検証する
+生成時には、書き出した `authz/v1/options.proto` のバージョンとプラグインが認識するバージョンの一致を検証する  
 不一致またはバージョン未宣言の schema は生成エラーになる
 
 `protoc-gen-connect-go` と同時に実行
@@ -121,7 +121,7 @@ protoc -I. -I"$(protoc-gen-authz-go --proto-path)" \
 
 `authz/v1/options.proto` は [ORAS](https://oras.land) で OCI アーティファクト化され、GitHub Container Registry に公開される  
 アーティファクト名: `ghcr.io/pj-hoakari/protoc-gen-authz-go-proto`  
-タグは Go モジュールのタグから先頭の `v` を除いた版で、同じ版の Go モジュールに埋め込まれた schema と中身が一致する
+タグは Go モジュールのタグから先頭の `v` を除いたバージョンで、同じバージョンの Go モジュールに埋め込まれた schema と中身が一致する
 
 Go を使わない利用側は、サービスの proto が import する `authz/v1/options.proto` をここから取得する
 
@@ -134,13 +134,12 @@ oras pull ghcr.io/pj-hoakari/protoc-gen-authz-go-proto:<version> -o proto
 
 正規の schema は `proto/authz/v1/options.proto`。これを変更する場合は、`option (authz.v1.authz_proto_version)` とプラグインの認識バージョンも同じ新しい値へ更新し、`task proto:gen:go` で生成物を更新する
 
-CI では 
-- schema の全変更について、両方のバージョンが前のリビジョンより増えて一致することの検証
-- `protoc-gen-authz-go --proto-version` でプラグインが認識するバージョンの取得・検証  
-- `buf breaking` による、最新のタグの schema と比べた互換性の検証  
+CI では次を検証する
 
-を行う
+- schema の全変更について、両方のバージョンが前のリビジョンより増えて一致すること
+- `protoc-gen-authz-go --proto-version` で取得した、プラグインが認識するバージョン
+- `buf breaking` による、最新のタグの schema と比べた互換性
 
 互換性を意図して壊すときは、`ALLOW_BREAKING=true task proto:breaking` で検査する。違反を表示したうえで成功として終わる。CI の `proto-breaking` ジョブは失敗したままでもマージできる。マージしたあとは、次のリリースタグを打つまでこのジョブが失敗し続ける
 
-タグ `vX.Y.Z` を push すると、`publish-proto.yml` が同じ版の schema を ORAS の成果物として公開する
+タグ `vX.Y.Z` を push すると、`publish-proto.yml` が同じバージョンの schema を ORAS の成果物として公開する
